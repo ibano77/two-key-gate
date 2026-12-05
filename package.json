@@ -1,0 +1,16 @@
+{
+  "name": "two-key-gate",
+  "version": "0.1.0",
+  "description": "Publish AI-assisted writing only after two other AI systems have reviewed the exact text and a human has said yes.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "check": "node scripts/gate-cli.mjs check",
+    "hash": "node scripts/gate-cli.mjs hash",
+    "test": "node --test "test/*.test.mjs""
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  },
+  "engines": { "node": ">=20" }
+}

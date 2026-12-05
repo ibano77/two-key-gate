@@ -1,0 +1,42 @@
+# Example workflow.
+# - check: on every PR or push touching the content, validate entries and print their gate state.
+# - due:   hourly; if an entry's hold ended in the last 3 hours, call your host's rebuild hook
+#          (store its URL as the repository secret DEPLOY_HOOK_URL).
+name: two-key-gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund --ignore-scripts
+      - run: npm test
+      - run: node scripts/gate-cli.mjs check
+  due:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund --ignore-scripts
+      - id: gate
+        run: node scripts/gate-cli.mjs due
+      - name: Rebuild site (hold ended)
+        if: steps.gate.outputs.due == 'true'
+        env:
+          HOOK: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::warning::DEPLOY_HOOK_URL secret not set; no rebuild"; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Deploy hook called"
