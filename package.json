@@ -7,7 +7,7 @@
   "scripts": {
     "check": "node scripts/gate-cli.mjs check",
     "hash": "node scripts/gate-cli.mjs hash",
-    "test": "node --test "test/*.test.mjs""
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "js-yaml": "^4.1.0"
