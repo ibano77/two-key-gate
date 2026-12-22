@@ -37,7 +37,7 @@ npm test                                   # the gate's own tests
 CONTENT_DIR=src/content/posts npm run check
 ```
 
-In your site build, call `gate(data, body)` from `src/gate.mjs` and render only entries where `ok` is true. `.github/workflows/gate.yml` is an example that validates entries on every PR and, hourly, calls your host's rebuild hook when an entry's hold has ended.
+In your site build, call `gate(data, body)` from `src/gate.mjs` and render only entries where `ok` is true. `.github/workflows/gate.yml` is an example that validates entries on every PR and, once a day, calls your host's rebuild hook when an entry's hold has ended.
 
 Environment: `CONTENT_DIR`, `REVIEWERS` (comma-separated), `WINDOW_MIN`, `REQUIRE_HUMAN_GO`.
 
